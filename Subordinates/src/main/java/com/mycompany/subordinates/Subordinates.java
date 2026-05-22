@@ -1,56 +1,59 @@
-
-package com.mycompany.subordinates;
 import java.io.*;
 import java.util.*;
 
 public class Subordinates {
+
+    static ArrayList<Integer>[] tree;
+    static int[] subordinates;
+
     public static void main(String[] args) throws Exception {
+
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        int[] parent = new int[n + 1];
-        int[] childCount = new int[n + 1];
-        int[] sub = new int[n + 1];
+        tree = new ArrayList[n + 1];
+        subordinates = new int[n + 1];
 
-        StringTokenizer st = new StringTokenizer(br.readLine());
+        for (int i = 1; i <= n; i++) {
+            tree[i] = new ArrayList<>();
+        }
 
-        // Leer padres
+        String[] input = br.readLine().split(" ");
+
         for (int i = 2; i <= n; i++) {
-            parent[i] = Integer.parseInt(st.nextToken());
-            childCount[parent[i]]++; // contar hijos
+            int boss = Integer.parseInt(input[i - 2]);
+            tree[boss].add(i);
         }
 
-        // Cola para nodos listos (hojas)
-        Deque<Integer> queue = new ArrayDeque<>();
+        // DFS iterativo (postorden)
+        Stack<Integer> stack = new Stack<>();
+        Stack<Integer> order = new Stack<>();
 
-        // Inicializar con hojas
-        for (int i = 1; i <= n; i++) {
-            if (childCount[i] == 0) {
-                queue.add(i);
+        stack.push(1);
+
+        while (!stack.isEmpty()) {
+            int node = stack.pop();
+            order.push(node);
+
+            for (int child : tree[node]) {
+                stack.push(child);
             }
         }
 
-        // Procesamiento tipo topológico
-        while (!queue.isEmpty()) {
-            int u = queue.poll();
+        // procesar en postorden
+        while (!order.isEmpty()) {
+            int node = order.pop();
 
-            int p = parent[u];
-            if (p != 0) { // 1 no tiene padre
-                sub[p] += 1 + sub[u];
-                childCount[p]--;
-
-                if (childCount[p] == 0) {
-                    queue.add(p);
-                }
+            for (int child : tree[node]) {
+                subordinates[node] += subordinates[child] + 1;
             }
         }
 
-        // Output
-        StringBuilder out = new StringBuilder();
+        StringBuilder sb = new StringBuilder();
         for (int i = 1; i <= n; i++) {
-            out.append(sub[i]).append(" ");
+            sb.append(subordinates[i]).append(" ");
         }
 
-        System.out.println(out);
+        System.out.println(sb);
     }
 }
